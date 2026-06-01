@@ -13,6 +13,8 @@ const selectedYear = ref(null)
 const availableYears = ref([])
 const selectedMonth = ref('') // Пустая строка означает "Все месяцы"
 
+const isFormVisible = ref(false) // Переменная для управления видимостью формы
+
 const monthsList = [
   { value: 1, name: 'Январь' },
   { value: 2, name: 'Февраль' },
@@ -40,6 +42,7 @@ const initialFormState = () => ({
   distance: 1.0,
   notes: null
 })
+
 
 const newWorkout = ref(initialFormState())
 const durationInputString = ref('00:00:00')
@@ -268,9 +271,10 @@ const startEdit = (workout) => {
   newWorkout.value = { ...workout }
   // Заполняем поле ЧЧ:ММ:СС текущим временем тренировки
   durationInputString.value = formatDuration(workout.duration)
+  isFormVisible.value = true
 }
 
-// Отмена редактирования
+// При отмене редактирования форму можно не закрывать, но очищать
 const cancelEdit = () => {
   isEditing.value = false
   editingId.value = null
@@ -384,80 +388,91 @@ onMounted( async () => {
 
     <hr />
 
+    <!-- Кнопка для управления видимостью формы -->
+    <div style="margin-bottom: 15px;">
+      <button 
+        type="button" 
+        @click="isFormVisible = !isFormVisible" 
+        class="toggle-form-btn"
+      >
+        {{ isFormVisible ? '✕ Скрыть форму' : '＋ Добавить тренировку' }}
+      </button>
+    </div>
+
     <!-- Форма добавления/редактирования -->
-    <h3>{{ isEditing ? 'Редактировать тренировку' : 'Добавить тренировку' }}</h3>
-    <!-- <form @submit.prevent="handleSubmit"> -->
-    <form @submit.prevent="handleSubmit" class="workout-form">
+    <div v-if="isFormVisible" style="background: var(--code-bg); padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+      <h3>{{ isEditing ? 'Редактировать тренировку' : 'Добавить тренировку' }}</h3>
+      <!-- <form @submit.prevent="handleSubmit"> -->
+      <form @submit.prevent="handleSubmit" class="workout-form">
 
-      <!-- СТРОКА 1: Дата, Тип тренировки, Дистанция -->
-      <div class="form-row-custom">
-        
-        <!-- Поле: Дата -->
-        <div class="col-date">
-          <label  class="form-label">Дата:</label>
-          <input type="date" v-model="newWorkout.date" required style="width: 100%; box-sizing: border-box;" />
-        </div>
-
-        <div class="col-type">
-          <label  class="form-label">Тип тренировки:</label>
-          <select v-model="newWorkout.type" style="width: 100%; box-sizing: border-box;">
-            <option>бег</option>
-            <option>ходьба</option>
-            <option>велосипед</option>
-            <option>велотренажер</option>
-            <option>плавание</option>
-            <option>лыжи</option>
-          </select>
-        </div>
-
-        <div class="col-distance">
-          <label  class="form-label">Дистанция (км):</label>
-          <input type="number" step="0.1" v-model.number="newWorkout.distance" placeholder="0.0" required style="width: 100%; box-sizing: border-box;" />
-        </div>
-
-      </div>
-        
-      <!-- СТРОКА 2: Длительность, Примечание -->
-      <div class="form-row-custom">
-        
-        <div class="col-duration">
-          <label  class="form-label">Длительность:</label>
-          <input 
-            type="text" 
-            :value="durationInputString"
-            @input="handleDurationInput"
-            @focus="handleFocus"
-            @blur="handleBlur"
-            placeholder="ЧЧ:ММ:СС" 
-            maxlength="8"
-            required 
-            style="width: 100%; box-sizing: border-box;" 
-          />
+        <!-- СТРОКА 1: Дата, Тип тренировки, Дистанция -->
+        <div class="form-row-custom">
           
-          <!-- Контекстный авторасчет -->
-          <div v-if="durationInputString !== '00:00:00' && durationInputString !== '' && newWorkout.distance" 
-              style="font-size: 0.8em; color: #333; background: #eef; padding: 4px 6px; border-radius: 4px; margin-top: 4px; white-space: nowrap;">
-            <span v-if="['велосипед', 'велотренажер'].includes(newWorkout.type)">
-              Скорость: <strong>{{ formMetrics.speed }}</strong>
-            </span>
-            <span v-else>
-              Темп: <strong>{{ formMetrics.pace }}</strong>
-            </span>
+          <!-- Поле: Дата -->
+          <div class="col-date">
+            <label  class="form-label">Дата:</label>
+            <input type="date" v-model="newWorkout.date" required style="width: 100%; box-sizing: border-box;" />
           </div>
-        </div>
 
-        <div class="col-notes">
-          <label  class="form-label">Примечание:</label>
-          <textarea v-model="newWorkout.notes" placeholder="Дополнительные детали..." ></textarea>
-        </div>
+          <div class="col-type">
+            <label  class="form-label">Тип тренировки:</label>
+            <select v-model="newWorkout.type" style="width: 100%; box-sizing: border-box;">
+              <option>бег</option>
+              <option>ходьба</option>
+              <option>велосипед</option>
+              <option>велотренажер</option>
+              <option>плавание</option>
+              <option>лыжи</option>
+            </select>
+          </div>
 
-      </div>
-        <!-- Кнопки управления формой -->
-      <div class="form-actions">
-        <button type="submit">{{ isEditing ? 'Сохранить' : 'Добавить' }}</button>
-        <button type="button" v-if="isEditing" @click="cancelEdit">Отмена</button>
-      </div>
-    </form>
+          <div class="col-distance">
+            <label  class="form-label">Дистанция (км):</label>
+            <input type="number" step="0.1" v-model.number="newWorkout.distance" placeholder="0.0" required style="width: 100%; box-sizing: border-box;" />
+          </div>
+
+        </div>
+          
+        <!-- СТРОКА 2: Длительность, Примечание -->
+        <div class="form-row-custom">
+          <div class="col-duration">
+            <label  class="form-label">Длительность:</label>
+            <input 
+              type="text" 
+              :value="durationInputString"
+              @input="handleDurationInput"
+              @focus="handleFocus"
+              @blur="handleBlur"
+              placeholder="ЧЧ:ММ:СС" 
+              maxlength="8"
+              required 
+            />
+            
+            <!-- Контекстный авторасчет -->
+            <div v-if="durationInputString !== '00:00:00' && durationInputString !== '' && newWorkout.distance" 
+                style="font-size: 0.8em; color: #333; background: #eef; padding: 4px 6px; border-radius: 4px; margin-top: 4px; white-space: nowrap;">
+              <span v-if="['велосипед', 'велотренажер'].includes(newWorkout.type)">
+                Скорость: <strong>{{ formMetrics.speed }}</strong>
+              </span>
+              <span v-else>
+                Темп: <strong>{{ formMetrics.pace }}</strong>
+              </span>
+            </div>
+          </div>
+
+          <div class="col-notes">
+            <label  class="form-label">Примечание:</label>
+            <textarea v-model="newWorkout.notes" placeholder="Дополнительные детали..." ></textarea>
+          </div>
+
+        </div>
+          <!-- Кнопки управления формой -->
+        <div class="form-actions">
+          <button type="submit">{{ isEditing ? 'Сохранить' : 'Добавить' }}</button>
+          <button type="button" v-if="isEditing" @click="cancelEdit">Отмена</button>
+        </div>
+      </form>
+    </div>
 
     <hr />
     <!-- Временный блок для отображения ошибок -->

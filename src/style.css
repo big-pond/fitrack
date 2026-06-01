@@ -141,6 +141,23 @@ p {
   font-weight: 500;
 }
 
+/* Кнопка управления видимостью формы добавления */
+.toggle-form-btn {
+  padding: 8px 16px;
+  font-size: 1em;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 4px;
+  border: 1px solid var(--accent);
+  background-color: var(--accent-bg);
+  color: var(--accent);
+  transition: all 0.2s ease;
+}
+
+.toggle-form-btn:hover {
+  background-color: var(--accent);
+  color: #fff;
+}
 /* Контейнер формы */
 .workout-form {
   display: flex;
