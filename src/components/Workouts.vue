@@ -197,7 +197,7 @@ const periodStats = computed(() => {
     if (sport.cardioDistance > 0) {
       if (['велосипед', 'велотренажер'].includes(sport.type)) {
         // Для вело — средняя скорость
-        avgMetric = `исх. скорость: ${(sport.cardioDistance / (sport.cardioDuration / 60)).toFixed(1)} км/ч`
+        avgMetric = `ср. скорость: ${(sport.cardioDistance / (sport.cardioDuration / 60)).toFixed(1)} км/ч`
       } else {
         // Для бега/ходьбы/лыж — средний темп
         avgMetric = `ср. темп: ${formatPace(sport.cardioDuration / sport.cardioDistance)}`
